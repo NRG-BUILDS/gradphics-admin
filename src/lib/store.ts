@@ -8,7 +8,7 @@ export type AdminUser = {
   id: string
   name: string
   email: string
-  role: "admin"
+  role: "admin" | "primary_admin" | "institutional_admin"
 }
 type AuthState = {
   accessToken: string | null

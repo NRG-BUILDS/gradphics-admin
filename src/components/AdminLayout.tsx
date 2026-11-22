@@ -6,6 +6,7 @@ import {
   Mail01Icon,
   Search01Icon,
   UserGroupIcon,
+  MagicWand01Icon,
 } from "@hugeicons/core-free-icons";
 import { NavLink, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -21,6 +22,7 @@ const navigation = [
   { to: "/support", label: "Support", icon: Mail01Icon },
   { to: "/templates", label: "Templates", icon: Image01Icon },
   { to: "/institutions", label: "Institutions", icon: Building02Icon },
+  { to: "/retouch", label: "Retouch", icon: MagicWand01Icon },
 ];
 
 function BrandMark() {
@@ -40,8 +42,13 @@ function BrandMark() {
   );
 }
 
-function NavigationLinks({ compact = false }: { compact?: boolean }) {
-  return navigation.map((item) => (
+function NavigationLinks({ compact = false, role }: { compact?: boolean; role?: string }) {
+  const visibleNavigation = role === "institutional_admin"
+    ? navigation.filter((item) => item.to === "/")
+    : role === "primary_admin"
+      ? [...navigation, { to: "/institutional-admins", label: "Institution admins", icon: UserGroupIcon, end: false }]
+      : navigation
+  return visibleNavigation.map((item) => (
     <NavLink
       key={item.to}
       to={item.to}
@@ -84,7 +91,7 @@ export function AdminLayout() {
           WORKSPACE
         </div>
         <nav aria-label="Main navigation" className="mt-3 flex flex-col gap-1">
-          <NavigationLinks />
+          <NavigationLinks role={user?.role} />
         </nav>
         <div className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-4">
           <div className="mb-3 flex items-center gap-2 text-xs text-white/60">
@@ -92,7 +99,7 @@ export function AdminLayout() {
             active
           </div>
           <p className="text-xs leading-relaxed text-white/40">
-            Gradphics admin · v0.1.0
+            {user?.role === "institutional_admin" ? "Institution overview" : "Gradphics admin · v0.1.0"}
           </p>
         </div>
       </aside>
@@ -157,9 +164,9 @@ export function AdminLayout() {
       </div>
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/10 bg-[#274d45] px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_24px_rgba(24,48,43,0.12)] lg:hidden"
+        className={`fixed inset-x-0 bottom-0 z-30 grid ${user?.role === "institutional_admin" ? "grid-cols-1" : user?.role === "primary_admin" ? "grid-cols-7" : "grid-cols-6"} border-t border-white/10 bg-[#274d45] px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_24px_rgba(24,48,43,0.12)] lg:hidden`}
       >
-        <NavigationLinks compact />
+        <NavigationLinks compact role={user?.role} />
       </nav>
     </div>
   );

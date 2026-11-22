@@ -36,7 +36,7 @@ export function SignInPage() {
         },
         false,
       );
-      if (result.user.role !== "admin") {
+      if (!(["admin", "primary_admin", "institutional_admin"] as string[]).includes(result.user.role)) {
         await revokeSessionToken(result.accessToken);
         throw new Error("This account does not have administrator access.");
       }

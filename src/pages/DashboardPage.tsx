@@ -20,6 +20,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useRequest } from "@/hooks/useRequest";
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { RootState } from "@/lib/store";
 
 type Summary = {
   generatedAt: string;
@@ -61,6 +65,7 @@ type AdminUserRow = {
   designCount: number;
 };
 type UserList = { users: AdminUserRow[]; total: number };
+type InstitutionOptions = { institutions: { id: string; name: string; acronym: string; active: boolean; archivedAt: string | null }[] };
 
 const emptySummary: Summary = {
   generatedAt: "",
@@ -103,16 +108,27 @@ const eventLabel: Record<string, string> = {
   "user.suspended": "Customer suspended",
   "user.reactivated": "Customer reactivated",
   "user.email.sent": "Customer email sent",
+  "institution_admin.appointed": "Institution admin appointed",
+  "institution_admin.revoked": "Institution admin access revoked",
   "payment.refund.processed": "Payment refund processed",
   "payment.refund.failed": "Payment refund needs attention",
 };
 
 export function DashboardPage() {
-  const summary = useRequest<Summary>("admin/dashboard/summary", emptySummary);
-  const userList = useRequest<UserList>("admin/users?limit=4", {
+  const user = useSelector((state: RootState) => state.auth.user);
+  const [institutionFilter, setInstitutionFilter] = useState("all");
+  const isInstitutionalAdmin = user?.role === "institutional_admin";
+  const canFilter = user?.role === "admin" || user?.role === "primary_admin";
+  const filterQuery = `?institution=${encodeURIComponent(institutionFilter)}`;
+  const summary = useRequest<Summary>(`admin/dashboard/summary${canFilter ? filterQuery : ""}`, emptySummary);
+  const userList = useRequest<UserList>(`admin/dashboard/recent-users${canFilter ? filterQuery : ""}`, {
     users: [],
     total: 0,
   });
+  const institutionOptions = useRequest<InstitutionOptions>(
+    canFilter ? "admin/dashboard/institutions" : "",
+    { institutions: [] },
+  );
   const metrics = summary.data.metrics;
   const bars = summary.data.revenueByMonth;
   const maxAmount = Math.max(1, ...bars.map((bar) => bar.amountMinor));
@@ -169,6 +185,32 @@ export function DashboardPage() {
             and support.
           </p>
         </div>
+        {canFilter ? (
+          <div className="flex flex-col gap-2 sm:min-w-64">
+            <label className="text-xs font-medium" htmlFor="institution-filter">Overview institution</label>
+            <Select value={institutionFilter} onValueChange={(value) => value && setInstitutionFilter(value)}>
+              <SelectTrigger id="institution-filter" className="h-10 w-full rounded-xl bg-white">
+                <SelectValue placeholder="All institutions" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="all">All institutions</SelectItem>
+                  {institutionOptions.data.institutions.map((institution) => (
+                    <SelectItem key={institution.id} value={institution.id}>
+                      {institution.name} ({institution.acronym}){institution.archivedAt ? " · Archived" : !institution.active ? " · Inactive" : ""}
+                    </SelectItem>
+                  ))}
+                  <SelectItem value="other">Other</SelectItem>
+                  <SelectItem value="none">No institution selected</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+        ) : isInstitutionalAdmin ? (
+          <p className="rounded-xl bg-white px-4 py-3 text-sm text-muted-foreground ring-1 ring-border/80">
+            Institution overview
+          </p>
+        ) : (
         <Button
           render={<Link to="/templates" />}
           nativeButton={false}
@@ -181,13 +223,14 @@ export function DashboardPage() {
           />
           Manage templates
         </Button>
+        )}
       </section>
-      {summary.error || userList.error ? (
+      {summary.error || userList.error || institutionOptions.error ? (
         <p
           role="alert"
           className="rounded-xl bg-[#f5e5e2] px-4 py-3 text-sm text-[#963f34]"
         >
-          {summary.error ?? userList.error}
+          {summary.error ?? userList.error ?? institutionOptions.error}
         </p>
       ) : null}
       <section
@@ -293,7 +336,7 @@ export function DashboardPage() {
               Recent activity
             </CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
-              Recorded admin and support actions
+            Customer activity in this overview scope
             </p>
           </CardHeader>
           <CardContent className="flex flex-col gap-0 px-5 pb-3 sm:px-6">
@@ -338,7 +381,7 @@ export function DashboardPage() {
               {userList.data.total.toLocaleString()} customer accounts
             </p>
           </div>
-          <Button
+          {canFilter ? <Button
             render={<Link to="/users" />}
             nativeButton={false}
             variant="outline"
@@ -351,7 +394,7 @@ export function DashboardPage() {
               strokeWidth={1.8}
               data-icon="inline-end"
             />
-          </Button>
+          </Button> : null}
         </CardHeader>
         <CardContent className="px-0 pb-1">
           <Table>

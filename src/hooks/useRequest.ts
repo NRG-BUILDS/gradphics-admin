@@ -21,6 +21,7 @@ export function useRequest<T>(path: string, fallback: T): RequestState<T> {
     }
     setIsLoading(true)
     setError(null)
+    setData(fallback)
     try {
       setData(await apiRequest<T>(path))
     } catch (requestError) {

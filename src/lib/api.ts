@@ -163,7 +163,7 @@ export async function restoreAdminSession() {
   }
   try {
     const result = await apiRequest<{
-      user: { id: string; name: string; email: string; role: "admin" }
+      user: { id: string; name: string; email: string; role: "admin" | "primary_admin" | "institutional_admin"; institutionId: string | null; institutionOther: boolean }
     }>("admin/me")
     store.dispatch(setUser(result.user))
     return true

@@ -101,6 +101,7 @@ export function UsersPage() {
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
   const [emailBusy, setEmailBusy] = useState(false);
+  const [emailHtmlMode, setEmailHtmlMode] = useState(false);
   const [monitorSearch, setMonitorSearch] = useState("");
   const [monitorSelection, setMonitorSelection] = useState("");
   const [monitorBusyId, setMonitorBusyId] = useState("");
@@ -174,17 +175,21 @@ export function UsersPage() {
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const subject = String(form.get("subject") ?? "").trim();
-    const message = String(form.get("message") ?? "").trim();
+    const content = String(form.get("content") ?? "").trim();
     setEmailBusy(true);
     setNotice("");
     setActionError("");
     try {
       await apiRequest(`admin/users/${user.id}/email`, {
         method: "POST",
-        body: JSON.stringify({ subject, message }),
+        body: JSON.stringify({
+          subject,
+          ...(emailHtmlMode ? { html: content } : { message: content }),
+        }),
       });
       setNotice(`Email sent to ${user.email}.`);
       formElement.reset();
+      setEmailHtmlMode(false);
     } catch (error) {
       setActionError(
         error instanceof Error ? error.message : "Could not send this email.",
@@ -466,16 +471,38 @@ export function UsersPage() {
                         required
                       />
                     </label>
+                    <label className="flex w-fit cursor-pointer items-center gap-2 text-xs text-foreground">
+                      <input
+                        checked={emailHtmlMode}
+                        className="size-4 accent-[#274d45]"
+                        onChange={(event) =>
+                          setEmailHtmlMode(event.target.checked)
+                        }
+                        type="checkbox"
+                      />
+                      Paste raw HTML
+                    </label>
                     <label className="flex flex-col gap-1.5 text-[10px] font-medium text-muted-foreground">
-                      Message
+                      {emailHtmlMode ? "HTML email" : "Message"}
                       <Textarea
-                        className="min-h-32 resize-y rounded-xl bg-white text-xs leading-relaxed text-foreground"
-                        maxLength={10000}
-                        name="message"
-                        placeholder="Write your message…"
+                        className={`min-h-32 resize-y rounded-xl bg-white text-xs leading-relaxed text-foreground ${emailHtmlMode ? "font-mono" : ""}`}
+                        maxLength={emailHtmlMode ? 50000 : 10000}
+                        name="content"
+                        placeholder={
+                          emailHtmlMode
+                            ? "Paste the complete email HTML…"
+                            : "Write your message…"
+                        }
+                        spellCheck={!emailHtmlMode}
                         required
                       />
                     </label>
+                    {emailHtmlMode ? (
+                      <p className="text-[10px] leading-relaxed text-muted-foreground">
+                        This HTML is sent as provided. Add inline styles for
+                        consistent rendering across email apps.
+                      </p>
+                    ) : null}
                     <Button
                       className="w-full rounded-xl"
                       disabled={emailBusy}
