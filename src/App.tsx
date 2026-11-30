@@ -10,6 +10,7 @@ import { UsersPage } from "@/pages/UsersPage"
 import { SignInPage } from "@/pages/SignInPage"
 import { RetouchSettingsPage } from "@/pages/RetouchSettingsPage"
 import { InstitutionalAdminsPage } from "@/pages/InstitutionalAdminsPage"
+import { ReferralsPage } from "@/pages/ReferralsPage"
 import { restoreAdminSession } from "@/lib/api"
 import type { RootState } from "@/lib/store"
 
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="templates" element={<TemplatesPage />} />
           <Route path="institutions" element={<InstitutionsPage />} />
           <Route path="retouch" element={<RetouchSettingsPage />} />
+          <Route path="referrals" element={<ReferralsPage />} />
         </> : null}
         {user.role === "primary_admin" ? <Route path="institutional-admins" element={<InstitutionalAdminsPage />} /> : null}
         <Route path="*" element={<Navigate to="/" replace />} />

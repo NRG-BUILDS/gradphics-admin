@@ -23,6 +23,7 @@ const navigation = [
   { to: "/templates", label: "Templates", icon: Image01Icon },
   { to: "/institutions", label: "Institutions", icon: Building02Icon },
   { to: "/retouch", label: "Retouch", icon: MagicWand01Icon },
+  { to: "/referrals", label: "Referrals", icon: UserGroupIcon },
 ];
 
 function BrandMark() {
@@ -164,7 +165,7 @@ export function AdminLayout() {
       </div>
       <nav
         aria-label="Mobile navigation"
-        className={`fixed inset-x-0 bottom-0 z-30 grid ${user?.role === "institutional_admin" ? "grid-cols-1" : user?.role === "primary_admin" ? "grid-cols-7" : "grid-cols-6"} border-t border-white/10 bg-[#274d45] px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_24px_rgba(24,48,43,0.12)] lg:hidden`}
+        className={`fixed inset-x-0 bottom-0 z-30 grid ${user?.role === "institutional_admin" ? "grid-cols-1" : user?.role === "primary_admin" ? "grid-cols-8" : "grid-cols-7"} border-t border-white/10 bg-[#274d45] px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_24px_rgba(24,48,43,0.12)] lg:hidden`}
       >
         <NavigationLinks compact role={user?.role} />
       </nav>
