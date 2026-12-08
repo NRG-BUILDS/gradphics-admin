@@ -75,7 +75,7 @@ type TemplateDraft = {
   fields: TemplateField[];
   imageInputs: ImageInput[];
   promptTemplate: string;
-  model: "gpt-image-2";
+  model: "gpt-image-2.6-sunburst";
   size: "1024x1024" | "1024x1536" | "1536x1024" | "auto";
   quality: "low" | "medium" | "high" | "auto";
   outputFormat: "png" | "jpeg" | "webp";
@@ -107,7 +107,7 @@ const blankDraft: TemplateDraft = {
   imageInputs: [{ ...blankImageInput }],
   promptTemplate:
     "Create a premium editorial graduation design. Include the exact title [DISPLAY WORD].",
-  model: "gpt-image-2",
+  model: "gpt-image-2.6-sunburst",
   size: "1024x1536",
   quality: "high",
   outputFormat: "png",
@@ -166,7 +166,7 @@ function definitionToDraft(value: Record<string, any>): TemplateDraft {
       .filter((input: ImageInput) => input.role === "subject")
       .map((input: ImageInput) => ({ ...input })),
     promptTemplate: version.promptTemplate ?? "",
-    model: "gpt-image-2",
+    model: "gpt-image-2.6-sunburst",
     size: version.modelSettings?.size ?? "auto",
     quality: version.modelSettings?.quality ?? "auto",
     outputFormat: version.modelSettings?.outputFormat ?? "png",
@@ -978,7 +978,7 @@ export function TemplatesPage() {
                       disabled
                       className="h-10 rounded-xl border border-input bg-background px-3 disabled:opacity-70"
                     >
-                      <option value="gpt-image-2">GPT Image 2</option>
+                      <option value="gpt-image-2.6-sunburst">GPT Image 2.6 Sunburst</option>
                     </select>
                   </label>
                   <label className="flex flex-col gap-2 text-xs font-medium">
