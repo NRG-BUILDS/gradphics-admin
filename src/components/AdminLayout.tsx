@@ -7,6 +7,7 @@ import {
   Search01Icon,
   UserGroupIcon,
   MagicWand01Icon,
+  Settings01Icon,
 } from "@hugeicons/core-free-icons";
 import { NavLink, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -24,6 +25,7 @@ const navigation = [
   { to: "/institutions", label: "Institutions", icon: Building02Icon },
   { to: "/retouch", label: "Retouch", icon: MagicWand01Icon },
   { to: "/referrals", label: "Referrals", icon: UserGroupIcon },
+  { to: "/settings", label: "Settings", icon: Settings01Icon },
 ];
 
 function BrandMark() {
@@ -43,12 +45,27 @@ function BrandMark() {
   );
 }
 
-function NavigationLinks({ compact = false, role }: { compact?: boolean; role?: string }) {
-  const visibleNavigation = role === "institutional_admin"
-    ? navigation.filter((item) => item.to === "/")
-    : role === "primary_admin"
-      ? [...navigation, { to: "/institutional-admins", label: "Institution admins", icon: UserGroupIcon, end: false }]
-      : navigation
+function NavigationLinks({
+  compact = false,
+  role,
+}: {
+  compact?: boolean;
+  role?: string;
+}) {
+  const visibleNavigation =
+    role === "institutional_admin"
+      ? navigation.filter((item) => item.to === "/")
+      : role === "primary_admin"
+        ? [
+            ...navigation,
+            {
+              to: "/institutional-admins",
+              label: "Institution admins",
+              icon: UserGroupIcon,
+              end: false,
+            },
+          ]
+        : navigation;
   return visibleNavigation.map((item) => (
     <NavLink
       key={item.to}
@@ -100,7 +117,9 @@ export function AdminLayout() {
             active
           </div>
           <p className="text-xs leading-relaxed text-white/40">
-            {user?.role === "institutional_admin" ? "Institution overview" : "Gradphics admin · v0.1.0"}
+            {user?.role === "institutional_admin"
+              ? "Institution overview"
+              : "Gradphics admin · v0.1.0"}
           </p>
         </div>
       </aside>
@@ -165,7 +184,7 @@ export function AdminLayout() {
       </div>
       <nav
         aria-label="Mobile navigation"
-        className={`fixed inset-x-0 bottom-0 z-30 grid ${user?.role === "institutional_admin" ? "grid-cols-1" : user?.role === "primary_admin" ? "grid-cols-8" : "grid-cols-7"} border-t border-white/10 bg-[#274d45] px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_24px_rgba(24,48,43,0.12)] lg:hidden`}
+        className={`fixed inset-x-0 bottom-0 z-30 grid ${user?.role === "institutional_admin" ? "grid-cols-1" : user?.role === "primary_admin" ? "grid-cols-9" : "grid-cols-8"} border-t border-white/10 bg-[#274d45] px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_24px_rgba(24,48,43,0.12)] lg:hidden`}
       >
         <NavigationLinks compact role={user?.role} />
       </nav>
